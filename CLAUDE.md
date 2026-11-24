@@ -16,8 +16,8 @@ just init        # One-time setup: wire git hooks, verify tools, install plugin
 just reinstall   # Reinstall plugin without re-running full init
 ```
 
-The post-commit hook auto-reinstalls the plugin when `.claude-plugin/`, `skills/`, `agents/`, or `hooks/`
-change — no manual step needed after edits.
+The pre-push hook auto-reinstalls the plugin when `.claude-plugin/`, `skills/`, `agents/`, or `hooks/`
+change since the remote tip — no manual step needed after edits.
 
 ## Architecture
 
@@ -155,5 +155,5 @@ The manifest at `.claude-plugin/plugin.json` registers plugin metadata and agent
 just reinstall
 ```
 
-The `version` field is auto-set by the post-commit hook to the current git hash — do not set it
-manually.
+The `version` field is auto-set by the pre-commit hook to the parent commit's short hash when a commit
+touches plugin sources — do not set it manually.

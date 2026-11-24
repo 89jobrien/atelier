@@ -1,6 +1,22 @@
 #!/usr/bin/env bash
-# Delegate to global pre-commit hook (guard against recursion)
+# Stamp plugin.json with the parent commit's short hash when this commit touches plugin sources,
+# then delegate to the global pre-commit hook. The stamp is staged into the commit being made, so
+# no extra commit is created and the pushed history matches the stamped version.
 
+MANIFEST=".claude-plugin/plugin.json"
+PLUGIN_PATHS='^(\.claude-plugin/|skills/|agents/|hooks/)'
+
+if [ -f "$MANIFEST" ] && PARENT=$(git rev-parse --short HEAD 2>/dev/null) \
+  && git diff --cached --name-only | grep -qE "$PLUGIN_PATHS"; then
+  current=$(grep '"version"' "$MANIFEST" | head -1 | sed 's/.*"version": *"\([^"]*\)".*/\1/')
+  if [ "$current" != "$PARENT" ]; then
+    sed -i '' "s/\"version\": \"$current\"/\"version\": \"$PARENT\"/" "$MANIFEST"
+    git add "$MANIFEST"
+    echo "[atelier] version stamped to $PARENT"
+  fi
+fi
+
+# Delegate to global pre-commit hook (guard against recursion)
 [ -n "$_GLOBAL_PRECOMMIT" ] && exit 0
 export _GLOBAL_PRECOMMIT=1
 

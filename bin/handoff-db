@@ -29,6 +29,11 @@ die() {
     exit 1
 }
 
+# Quote a value as an SQL string literal: wrap it in single quotes and double any embedded quote.
+sql_quote() {
+    printf "'%s'" "$(printf '%s' "$1" | sed "s/'/''/g")"
+}
+
 # ---------------------------------------------------------------------------
 # Parse command
 # ---------------------------------------------------------------------------
@@ -119,15 +124,15 @@ upsert)
     log_warnings=0
     j=0
     while [ "$j" -lt "$LOG_COUNT" ]; do
-        log_date=$(yq ".log[$j].date" "$HANDOFF_PATH")
-        session=$(yq ".log[$j].session" "$HANDOFF_PATH")
-        # Bare date check: must match YYYYMMDD::HHMMSS — warn if it doesn't
+        log_date=$(yq -r ".log[$j].date" "$HANDOFF_PATH")
+        session=$(yq -r ".log[$j].session" "$HANDOFF_PATH")
+        # Bare date check: must match YYYYMMDD.HHMMSS — warn if it doesn't
         case "$log_date" in
-        [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]::[0-9][0-9][0-9][0-9][0-9][0-9])
+        [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9].[0-9][0-9][0-9][0-9][0-9][0-9])
             :
             ;; # valid
         *)
-            echo "warning: log[$j].date '$log_date' is not YYYYMMDD::HHMMSS format" >&2
+            echo "warning: log[$j].date '$log_date' is not YYYYMMDD.HHMMSS format" >&2
             log_warnings=$((log_warnings + 1))
             ;;
         esac
@@ -154,11 +159,11 @@ upsert)
     synced=0
     i=0
     while [ "$i" -lt "$COUNT" ]; do
-        id=$(yq ".items[$i].id" "$HANDOFF_PATH")
-        name=$(yq ".items[$i].name" "$HANDOFF_PATH")
-        priority=$(yq ".items[$i].priority" "$HANDOFF_PATH")
-        status=$(yq ".items[$i].status" "$HANDOFF_PATH")
-        completed=$(yq ".items[$i].completed" "$HANDOFF_PATH")
+        id=$(yq -r ".items[$i].id" "$HANDOFF_PATH")
+        name=$(yq -r ".items[$i].name" "$HANDOFF_PATH")
+        priority=$(yq -r ".items[$i].priority" "$HANDOFF_PATH")
+        status=$(yq -r ".items[$i].status" "$HANDOFF_PATH")
+        completed=$(yq -r ".items[$i].completed" "$HANDOFF_PATH")
 
         [ "$name" = "null" ] && name=''
         [ "$priority" = "null" ] && priority=''
@@ -176,8 +181,9 @@ upsert)
 
         sqlite3 "$DB" \
             "INSERT INTO items (project, id, name, priority, status, completed, updated)
-                 VALUES ('${PROJECT}', '${id}', '${name}', '${priority}', '${status}',
-                         '${completed}', '${NOW}')
+                 VALUES ($(sql_quote "$PROJECT"), $(sql_quote "$id"), $(sql_quote "$name"),
+                         $(sql_quote "$priority"), $(sql_quote "$status"),
+                         $(sql_quote "$completed"), $(sql_quote "$NOW"))
                  ON CONFLICT(project, id) DO UPDATE SET
                      status=excluded.status,
                      completed=excluded.completed,
@@ -205,7 +211,7 @@ query)
     sqlite3 "$DB" \
         "SELECT id, priority, status, coalesce(completed,''), updated
              FROM items
-             WHERE project = '${PROJECT}'
+             WHERE project = $(sql_quote "$PROJECT")
              ORDER BY priority, id;"
     ;;
 
@@ -230,8 +236,8 @@ complete)
     _init_db
     NOW=$(date +%Y%m%d.%H%M%S)
     sqlite3 "$DB" \
-        "UPDATE items SET status='done', completed='${NOW}', updated='${NOW}'
-             WHERE project='${PROJECT}' AND id='${ITEM_ID}';"
+        "UPDATE items SET status='done', completed=$(sql_quote "$NOW"), updated=$(sql_quote "$NOW")
+             WHERE project=$(sql_quote "$PROJECT") AND id=$(sql_quote "$ITEM_ID");"
     echo "marked done: ${PROJECT}/${ITEM_ID}"
     ;;
 
@@ -268,8 +274,8 @@ status)
     _init_db
     NOW=$(date +%Y%m%d.%H%M%S)
     sqlite3 "$DB" \
-        "UPDATE items SET status='${NEW_STATUS}', updated='${NOW}'
-             WHERE project='${PROJECT}' AND id='${ITEM_ID}';"
+        "UPDATE items SET status=$(sql_quote "$NEW_STATUS"), updated=$(sql_quote "$NOW")
+             WHERE project=$(sql_quote "$PROJECT") AND id=$(sql_quote "$ITEM_ID");"
     echo "status updated: ${PROJECT}/${ITEM_ID} → ${NEW_STATUS}"
     ;;
 
