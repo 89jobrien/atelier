@@ -21,7 +21,7 @@ Four local plugins form the full dev workflow:
 | --------------- | ----------------------------------------------------------------------------- |
 | **atelier**     | Rust gates, code review, CI safety, multi-repo pulse, session handoffs        |
 | **sanctum**     | 1Password auth validation, `.envrc` chain tracing, `op://` conflict detection |
-| **hand**        | Standalone session handoff toolkit (HANDOFF.yaml + SQLite)                   |
+| **hand**        | Standalone session handoff toolkit (HANDOFF.yaml + SQLite)                    |
 | **orca-strait** | Parallel TDD sub-agent orchestrator for Rust workspaces                       |
 
 atelier + sanctum are the core pair. hand and orca-strait are opt-in.
@@ -59,7 +59,7 @@ cd ~/dev/orca-strait && just init
 
 Each `just init` will:
 
-1. Set `core.hooksPath = .githooks` — post-commit auto-reinstalls plugin on source changes
+1. Set `core.hooksPath = .githooks` — pre-commit stamps the plugin version, pre-push reinstalls plugin on source changes
 2. Register the local marketplace at `~/.claude/plugins/local-marketplace`
 3. Prompt for approval if required tools are missing
 4. Install the plugin via `claude plugin install <name>@local`
@@ -107,8 +107,9 @@ If no HANDOFF files exist, run `/hand:off` or `/atelier:handoff` at session end 
 
 ## Auto-Reinstall on Edit
 
-Every plugin repo has `.githooks/post-commit` that auto-reinstalls the plugin when
-`skills/`, `agents/`, `hooks/`, or `.claude-plugin/` files change. This requires
+Every plugin repo has `.githooks/pre-push` that auto-reinstalls the plugin when
+`skills/`, `agents/`, `hooks/`, or `.claude-plugin/` files change since the remote tip. Git has no
+post-push hook, so the reinstall runs before the push transfers refs. This requires
 `core.hooksPath = .githooks` — set by `just init`.
 
 To reinstall manually without a full init:

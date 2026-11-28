@@ -1,2 +1,2 @@
 #!/usr/bin/env bash
-# Reinstall is handled by post-push so the installed version matches the pushed hash.
+# No-op. Version stamping runs in pre-commit; plugin reinstall runs in pre-push.
