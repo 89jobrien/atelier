@@ -1,0 +1,3 @@
+    /* Audit notes. Inline findings from the audit, placed next to the section they check. */
+    .audit-note { margin: 12px 0 20px; padding: 12px 16px; border-left: 3px solid #f59e0b; border-radius: 6px; background: rgba(245, 158, 11, 0.12); font-size: 13px; line-height: 1.5; }
+    .audit-note strong { font-weight: 600; }

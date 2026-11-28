@@ -1,0 +1,52 @@
+    /* Dark theme override. Keep this block last in <style> so it wins over the base rules. */
+    :root { color-scheme: dark; }
+    body { background: #0b1120; color: #cbd5e1; }
+    h1, h2, .area-name, .stat-value, .feature-title, .pattern-title, .feedback-title, .horizon-possible { color: #f1f5f9; }
+    h2 { border-bottom: 1px solid #1e293b; padding-bottom: 8px; }
+    .subtitle, .section-intro, .stat-label, .area-desc, .chart-title, .cmd-why, .prompt-label, .bar-value, .feedback-evidence, .feedback-intro { color: #94a3b8; }
+    .nav-toc { background: #111827; border-color: #1e293b; }
+    .nav-toc a { color: #cbd5e1; background: #1e293b; }
+    .nav-toc a:hover { background: #334155; color: #f1f5f9; }
+    .stats-row { border-color: #1e293b; }
+    .at-a-glance { background: linear-gradient(135deg, #451a03 0%, #78350f 100%); border-color: #b45309; }
+    .glance-title, .glance-section strong { color: #fde68a; }
+    .glance-section, .fun-headline, .fun-detail { color: #fef3c7; }
+    .see-more { color: #fcd34d; }
+    .project-area, .narrative, .chart-card, .feedback-card { background: #111827; border-color: #1e293b; }
+    .narrative p, .area-desc, .feedback-detail, .feedback-section h3, .collapsible-header h3, .bar-label, .copy-btn { color: #cbd5e1; }
+    .area-count, .bar-track, .example-code, .copyable-prompt, .feature-code, .pattern-prompt { background: #1e293b; border-color: #334155; color: #cbd5e1; }
+    .key-insight { background: #052e16; border-color: #166534; color: #bbf7d0; }
+    .big-win, .feature-card { background: #052e16; border-color: #166534; }
+    .big-win-title, .feature-title { color: #86efac; }
+    .big-win-desc { color: #bbf7d0; }
+    .friction-category { background: #2a0a0a; border-color: #7f1d1d; }
+    .friction-title { color: #fca5a5; }
+    .friction-desc, .friction-examples { color: #fecaca; }
+    .friction-examples { color: #e2e8f0; }
+    .claude-md-section, .feedback-card.team-card { background: #0c1a33; border-color: #1e3a8a; }
+    .claude-md-section h3 { color: #93c5fd; }
+    .claude-md-item, .copyable-prompt-section, .feature-example, .collapsible-header { border-color: #1e293b; }
+    .cmd-code { background: #0b1120; border-color: #1e3a8a; color: #93c5fd; }
+    .pattern-card { background: #082f49; border-color: #0c4a6e; }
+    .feature-oneliner, .pattern-summary, .feature-why, .pattern-detail, .example-desc, .horizon-possible { color: #cbd5e1; }
+    .horizon-card { background: linear-gradient(135deg, #2e1065 0%, #1e1b4b 100%); border-color: #6d28d9; }
+    .horizon-title { color: #c4b5fd; }
+    .horizon-tip { background: rgba(15, 23, 42, 0.6); color: #ddd6fe; }
+    .feedback-card.model-card { background: #1e1b4b; border-color: #4c1d95; }
+    .fun-ending { background: linear-gradient(135deg, #451a03 0%, #78350f 100%); border-color: #b45309; }
+    .copy-btn { background: #334155; }
+    .copy-btn:hover { background: #475569; }
+    .collapsible-arrow { color: #64748b; }
+    /* Inline styles in the generated HTML cannot be overridden by selectors without !important. */
+    [style*="#475569"], [style*="#334155"], [style*="#0f172a"] { color: #cbd5e1 !important; }
+    [style*="#64748b"] { color: #94a3b8 !important; }
+    [style*="#7c3aed"] { color: #a78bfa !important; }
+    [style*="#e2e8f0"] { border-color: #334155 !important; }
+    .auto-mode-card { background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); border-color: #3b82f6; }
+    .auto-mode-title, .auto-mode-desc, .auto-mode-note { color: #dbeafe; }
+    .auto-mode-note { background: rgba(15, 23, 42, 0.6); }
+    .auto-mode-fineprint { color: #93c5fd; }
+    .auto-mode-desc code { background: rgba(15, 23, 42, 0.6); color: #bfdbfe; }
+    .feature-code code, .pattern-prompt code { color: #cbd5e1; }
+    .claude-md-actions { border-color: #1e3a8a; }
+    .empty { color: #64748b; }
